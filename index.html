@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ฟอร์มขอย้ายคณะ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Kanit', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #06b6d4 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .input-focus:focus {
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+        .step-active {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+        }
+        .step-completed {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        .step-inactive {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .error-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .pulse-blue {
+            animation: pulse-blue 2s infinite;
+        }
+        @keyframes pulse-blue {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 15px rgba(59, 130, 246, 0);
+            }
+        }
+        .file-drop-zone {
+            border: 2px dashed #d1d5db;
+            transition: all 0.3s ease;
+        }
+        .file-drop-zone:hover, .file-drop-zone.dragover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
+                🎓 ฟอร์มขอย้ายคณะ
+            </h1>
+            <p class="text-xl text-blue-100">มหาวิทยาลัยแห่งชาติ</p>
+            <div class="mt-4 bg-white bg-opacity-20 rounded-full px-6 py-2 inline-block">
+                <span class="text-white font-medium">📅 ปีการศึกษา 2567</span>
+            </div>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="max-w-4xl mx-auto mb-8">
+            <div class="flex items-center justify-center space-x-4 mb-8">
+                <div id="step1" class="step flex items-center justify-center w-12 h-12 rounded-full font-bold step-active">1</div>
+                <div class="w-16 h-1 bg-gray-300 rounded"></div>
+                <div id="step2" class="step flex items-center justify-center w-12 h-12 rounded-full font-bold step-inactive">2</div>
+                <div class="w-16 h-1 bg-gray-300 rounded"></div>
+                <div id="step3" class="step flex items-center justify-center w-12 h-12 rounded-full font-bold step-inactive">3</div>
+            </div>
+            <div class="text-center text-white">
+                <span id="stepText">ข้อมูลส่วนตัว</span>
+            </div>
+        </div>
+
+        <!-- Main Form -->
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-3xl p-8 md:p-12 card-shadow">
+                <form id="facultyTransferForm">
+                    
+                    <!-- Step 1: Personal Information -->
+                    <div id="step1Content" class="step-content fade-in">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-8 flex items-center">
+                            👤 ข้อมูลส่วนตัว
+                        </h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <!-- รหัสนักศึกษา -->
+                            <div class="space-y-2">
+                                <label for="studentId" class="block text-lg font-semibold text-gray-700">
+                                    🆔 รหัสนักศึกษา
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="studentId" 
+                                    name="studentId"
+                                    class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 input-focus text-lg"
+                                    placeholder="เช่น 6512345678"
+                                    maxlength="10"
+                                >
+                                <div id="studentIdError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                    🆔 รหัสนักศึกษาต้องเป็นตัวเลข 10 หลัก
+                                </div>
+                            </div>
+
+                            <!-- คำนำหน้า -->
+                            <div class="space-y-2">
+                                <label for="title" class="block text-lg font-semibold text-gray-700">
+                                    👑 คำนำหน้า
+                                </label>
+                                <select 
+                                    id="title" 
+                                    name="title"
+                                    class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 text-lg"
+                                >
+                                    <option value="">เลือกคำนำหน้า</option>
+                                    <option value="นาย">นาย</option>
+                                    <option value="นางสาว">นางสาว</option>
+                                    <option value="นาง">นาง</option>
+                                </select>
+                                <div id="titleError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                    👑 กรุณาเลือกคำนำหน้า
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <!-- ชื่อ -->
+                            <div class="space-y-2">
+                                <label for="firstName" class="block text-lg font-semibold text-gray-700">
+                                    📝 ชื่อ
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="firstName" 
+                                    name="firstName"
+                                    class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 input-focus text-lg"
+                                    placeholder="ชื่อจริง"
+                                >
+                                <div id="firstNameError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                    📝 กรุณากรอกชื่อ
+                                </div>
+                            </div>
+
+                            <!-- นามสกุล -->
+                            <div class="space-y-2">
+                                <label for="lastName" class="block text-lg font-semibold text-gray-700">
+                                    📝 นามสกุล
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="lastName" 
+                                    name="lastName"
+                                    class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 input-focus text-lg"
+                                    placeholder="นามสกุล"
+                                >
+                                <div id="lastNameError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                    📝 กรุณากรอกนามสกุล
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <!-- เบอร์โทรศัพท์ -->
+                            <div class="space-y-2">
+                                <label for="phone" class="block text-lg font-semibold text-gray-700">
+                                    📞 เบอร์โทรศัพท์
+                                </label>
+                                <input 
+                                    type="tel" 
+                                    id="phone" 
+                                    name="phone"
+                                    class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 input-focus text-lg"
+                                    placeholder="08X-XXX-XXXX"
+                                    maxlength="10"
+                                >
+                                <div id="phoneError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                    📞 เบอร์โทรต้องเป็นตัวเลข 10 หลัก เริ่มต้นด้วย 0
+                                </div>
+                            </div>
+
+                            <!-- อีเมล -->
+                            <div class="space-y-2">
+                                <label for="email" class="block text-lg font-semibold text-gray-700">
+                                    📧 อีเมล
+                                </label>
+                                <input 
+                                    type="email" 
+                                    id="email" 
+                                    name="email"
+                                    class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 input-focus text-lg"
+                                    placeholder="example@email.com"
+                                >
+                                <div id="emailError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                    📧 รูปแบบอีเมลไม่ถูกต้อง
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button type="button" onclick="nextStep()" class="bg-blue-600 text-white px-8 py-3 rounded-2xl font-semibold hover:bg-blue-700 transition-colors duration-300">
+                                ถัดไป →
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Academic Information -->
+                    <div id="step2Content" class="step-content hidden">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-8 flex items-center">
+                            🎓 ข้อมูลการศึกษา
+                        </h2>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <!-- คณะปัจจุบัน -->
+                            <div class="space-y-2">
+                                <label for="currentFaculty" class="block text-lg font-semibold text-gray-700">
+                                    🏛️ คณะปัจจุบัน
+                                </label>
+                                <select 
+                                    id="currentFaculty" 
+                                    name="currentFaculty"
+                                    class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 text-lg"
+                                >
+                                    <option value="">เลือกคณะปัจจุบัน</option>
+                                    <option value="วิศวกรรมศาสตร์">คณะวิศวกรรมศาสตร์</option>
+                                    <option value="แพทยศาสตร์">คณะแพทยศาสตร์</option>
+                                    <option value="วิทยาศาสตร์">คณะวิทยาศาสตร์</option>
+                                    <option value="เศรษฐศาสตร์">คณะเศรษฐศาสตร์</option>
+                                    <option value="ครุศาสตร์">คณะครุศาสตร์</option>
+                                    <option value="นิติศาสตร์">คณะนิติศาสตร์</option>
+                                    <option value="บริหารธุรกิจ">คณะบริหารธุรกิจ</option>
+                                    <option value="ศิลปศาสตร์">คณะศิลปศาสตร์</option>
+                                </select>
+                                <div id="currentFacultyError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                    🏛️ กรุณาเลือกคณะปัจจุบัน
+                                </div>
+                            </div>
+
+                            <!-- สาขาวิชาปัจจุบัน -->
+                            <div class="space-y-2">
+                                <label for="currentMajor" class="block text-lg font-semibold text-gray-700">
+                                    📚 สาขาวิชาปัจจุบัน
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="currentMajor" 
+                                    name="currentMajor"
+                                    class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 input-focus text-lg"
+                                    placeholder="สาขาวิชาปัจจุบัน"
+                                >
+                                <div id="currentMajorError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                    📚 กรุณากรอกสาขาวิชาปัจจุบัน
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <!-- คณะที่ต้องการย้าย -->
+                            <div class="space-y-2">
+                                <label for="targetFaculty" class="block text-lg font-semibold text-gray-700">
+                                    🎯 คณะที่ต้องการย้าย
+                                </label>
+                                <select 
+                                    id="targetFaculty" 
+                                    name="targetFaculty"
+                                    class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 text-lg"
+                                >
+                                    <option value="">เลือกคณะที่ต้องการย้าย</option>
+                                    <option value="วิศวกรรมศาสตร์">คณะวิศวกรรมศาสตร์</option>
+                                    <option value="แพทยศาสตร์">คณะแพทยศาสตร์</option>
+                                    <option value="วิทยาศาสตร์">คณะวิทยาศาสตร์</option>
+                                    <option value="เศรษฐศาสตร์">คณะเศรษฐศาสตร์</option>
+                                    <option value="ครุศาสตร์">คณะครุศาสตร์</option>
+                                    <option value="นิติศาสตร์">คณะนิติศาสตร์</option>
+                                    <option value="บริหารธุรกิจ">คณะบริหารธุรกิจ</option>
+                                    <option value="ศิลปศาสตร์">คณะศิลปศาสตร์</option>
+                                </select>
+                                <div id="targetFacultyError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                    🎯 กรุณาเลือกคณะที่ต้องการย้าย
+                                </div>
+                            </div>
+
+                            <!-- สาขาวิชาที่ต้องการย้าย -->
+                            <div class="space-y-2">
+                                <label for="targetMajor" class="block text-lg font-semibold text-gray-700">
+                                    📖 สาขาวิชาที่ต้องการย้าย
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="targetMajor" 
+                                    name="targetMajor"
+                                    class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 input-focus text-lg"
+                                    placeholder="สาขาวิชาที่ต้องการย้าย"
+                                >
+                                <div id="targetMajorError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                    📖 กรุณากรอกสาขาวิชาที่ต้องการย้าย
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <!-- ปีการศึกษาปัจจุบัน -->
+                            <div class="space-y-2">
+                                <label for="currentYear" class="block text-lg font-semibold text-gray-700">
+                                    📅 ปีการศึกษาปัจจุบัน
+                                </label>
+                                <select 
+                                    id="currentYear" 
+                                    name="currentYear"
+                                    class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 text-lg"
+                                >
+                                    <option value="">เลือกปีการศึกษา</option>
+                                    <option value="1">ปี 1</option>
+                                    <option value="2">ปี 2</option>
+                                    <option value="3">ปี 3</option>
+                                    <option value="4">ปี 4</option>
+                                </select>
+                                <div id="currentYearError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                    📅 กรุณาเลือกปีการศึกษา
+                                </div>
+                            </div>
+
+                            <!-- เกรดเฉลี่ยสะสม -->
+                            <div class="space-y-2">
+                                <label for="gpa" class="block text-lg font-semibold text-gray-700">
+                                    📊 เกรดเฉลี่ยสะสม (GPA)
+                                </label>
+                                <input 
+                                    type="number" 
+                                    id="gpa" 
+                                    name="gpa"
+                                    step="0.01"
+                                    min="0"
+                                    max="4"
+                                    class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 input-focus text-lg"
+                                    placeholder="0.00 - 4.00"
+                                >
+                                <div id="gpaError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                    📊 GPA ต้องอยู่ระหว่าง 0.00-4.00
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- เหตุผลในการย้าย -->
+                        <div class="space-y-2 mb-8">
+                            <label for="reason" class="block text-lg font-semibold text-gray-700">
+                                💭 เหตุผลในการย้ายคณะ
+                            </label>
+                            <textarea 
+                                id="reason" 
+                                name="reason"
+                                rows="5"
+                                class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 resize-none text-lg"
+                                placeholder="กรุณาระบุเหตุผลในการย้ายคณะอย่างละเอียด..."
+                            ></textarea>
+                            <div class="character-count text-sm text-gray-500 text-right">0/500 ตัวอักษร</div>
+                            <div id="reasonError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                💭 กรุณากรอกเหตุผลอย่างน้อย 50 ตัวอักษร
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <button type="button" onclick="prevStep()" class="bg-gray-500 text-white px-8 py-3 rounded-2xl font-semibold hover:bg-gray-600 transition-colors duration-300">
+                                ← ย้อนกลับ
+                            </button>
+                            <button type="button" onclick="nextStep()" class="bg-blue-600 text-white px-8 py-3 rounded-2xl font-semibold hover:bg-blue-700 transition-colors duration-300">
+                                ถัดไป →
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Document Upload -->
+                    <div id="step3Content" class="step-content hidden">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-8 flex items-center">
+                            📄 อัปโหลดเอกสาร
+                        </h2>
+
+                        <div class="space-y-6 mb-8">
+                            <!-- Transcript -->
+                            <div class="space-y-2">
+                                <label class="block text-lg font-semibold text-gray-700">
+                                    📋 ใบแสดงผลการเรียน (Transcript)
+                                </label>
+                                <div class="file-drop-zone rounded-2xl p-8 text-center cursor-pointer" onclick="document.getElementById('transcript').click()">
+                                    <div class="text-4xl mb-4">📋</div>
+                                    <p class="text-gray-600 mb-2">คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวาง</p>
+                                    <p class="text-sm text-gray-500">ไฟล์ PDF หรือรูปภาพ (jpg, png) ขนาดไม่เกิน 5MB</p>
+                                    <input type="file" id="transcript" name="transcript" accept=".pdf,.jpg,.jpeg,.png" class="hidden">
+                                    <div class="file-preview hidden mt-4 p-4 bg-green-50 rounded-lg">
+                                        <span class="file-name text-green-700"></span>
+                                        <button type="button" class="ml-4 text-red-500 hover:text-red-700" onclick="removeFile('transcript')">❌</button>
+                                    </div>
+                                </div>
+                                <div id="transcriptError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                    📋 กรุณาอัปโหลดใบแสดงผลการเรียน
+                                </div>
+                            </div>
+
+                            <!-- ID Card -->
+                            <div class="space-y-2">
+                                <label class="block text-lg font-semibold text-gray-700">
+                                    🆔 สำเนาบัตรประชาชน
+                                </label>
+                                <div class="file-drop-zone rounded-2xl p-8 text-center cursor-pointer" onclick="document.getElementById('idCard').click()">
+                                    <div class="text-4xl mb-4">🆔</div>
+                                    <p class="text-gray-600 mb-2">คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวาง</p>
+                                    <p class="text-sm text-gray-500">ไฟล์ PDF หรือรูปภาพ (jpg, png) ขนาดไม่เกิน 5MB</p>
+                                    <input type="file" id="idCard" name="idCard" accept=".pdf,.jpg,.jpeg,.png" class="hidden">
+                                    <div class="file-preview hidden mt-4 p-4 bg-green-50 rounded-lg">
+                                        <span class="file-name text-green-700"></span>
+                                        <button type="button" class="ml-4 text-red-500 hover:text-red-700" onclick="removeFile('idCard')">❌</button>
+                                    </div>
+                                </div>
+                                <div id="idCardError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                    🆔 กรุณาอัปโหลดสำเนาบัตรประชาชน
+                                </div>
+                            </div>
+
+                            <!-- Additional Documents -->
+                            <div class="space-y-2">
+                                <label class="block text-lg font-semibold text-gray-700">
+                                    📎 เอกสารเพิ่มเติม (ถ้ามี)
+                                </label>
+                                <div class="file-drop-zone rounded-2xl p-8 text-center cursor-pointer" onclick="document.getElementById('additional').click()">
+                                    <div class="text-4xl mb-4">📎</div>
+                                    <p class="text-gray-600 mb-2">คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวาง</p>
+                                    <p class="text-sm text-gray-500">ไฟล์ PDF หรือรูปภาพ (jpg, png) ขนาดไม่เกิน 5MB</p>
+                                    <input type="file" id="additional" name="additional" accept=".pdf,.jpg,.jpeg,.png" multiple class="hidden">
+                                    <div class="file-preview hidden mt-4 space-y-2"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ยืนยันความถูกต้อง -->
+                        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 mb-8">
+                            <div class="flex items-center mb-4">
+                                <input type="checkbox" id="confirmation" name="confirmation" class="w-5 h-5 text-blue-600 mr-3">
+                                <label for="confirmation" class="text-lg font-semibold text-gray-700">
+                                    ✅ ยืนยันความถูกต้องของข
